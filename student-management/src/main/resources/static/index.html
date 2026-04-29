@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0f172a;
+      --navy2:   #1e293b;
+      --navy3:   #334155;
+      --accent:  #6366f1;      
+      --accent2: #818cf8;
+      --surface: #ffffff;
+      --bg:      #f8fafc;
+      --border:  #e2e8f0;
+      --text:    #0f172a;
+      --muted:   #64748b;
+      --danger:  #ef4444;
+      --danger2: #fee2e2;
+      --success: #22c55e;
+      --success2:#dcfce7;
+      --warn:    #f59e0b;
+      --warn2:   #fef3c7;
+      --radius:  10px;
+      --shadow:  0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 230px;
+      min-width: 230px;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 0 24px;
+    }
+
+    .sidebar-logo {
+      padding: 0 24px 28px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      margin-bottom: 20px;
+    }
+
+    .sidebar-logo .mark {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .sidebar-logo h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .sidebar-logo p {
+      font-size: 12px;
+      color: rgba(255,255,255,.35);
+      margin-top: 2px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(255,255,255,.3);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 0 24px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 24px;
+      color: rgba(255,255,255,.55);
+      font-size: 14px;
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+      text-decoration: none;
+    }
+
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+    .nav-item.active { color: #fff; border-left-color: var(--accent); background: rgba(99,102,241,.15); }
+    .nav-item .icon { font-size: 16px; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 24px 0;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+    }
+
+    .api-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+
+    /* ── Main Content ────────────────────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Top Bar ─────────────────────────────────────────────── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .topbar-left p { font-size: 13px; color: var(--muted); margin-top: 1px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,.35); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+    .btn-danger {
+      background: var(--danger2);
+      color: var(--danger);
+      border: none;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-edit {
+      background: #ede9fe;
+      color: #6d28d9;
+      border: none;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-edit:hover { background: #ddd6fe; }
+
+    /* ── Stats Row ───────────────────────────────────────────── */
+    .content { flex: 1; padding: 28px 32px; overflow-y: auto; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.blue  { background: #eff6ff; }
+    .stat-icon.indigo{ background: #eef2ff; }
+    .stat-icon.green { background: #f0fdf4; }
+
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); line-height: 1; }
+
+    /* ── Table Card ──────────────────────────────────────────── */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      width: 180px;
+    }
+
+    .search-box input::placeholder { color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead { background: var(--bg); }
+
+    th {
+      text-align: left;
+      padding: 11px 22px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 22px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    .id-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      color: var(--muted);
+    }
+
+    .course-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .actions { display: flex; gap: 6px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 0;
+      color: var(--muted);
+    }
+
+    .empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── Modal ───────────────────────────────────────────────── */
+    .modal-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,.5);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 30px;
+      width: 460px;
+      max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      animation: slide-up .2s ease;
+    }
+
+    @keyframes slide-up {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+
+    .field .error-msg { font-size: 12px; color: var(--danger); margin-top: 4px; display: none; }
+    .field.has-error input { border-color: var(--danger); }
+    .field.has-error .error-msg { display: block; }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+    /* ── Toast ───────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 200;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      min-width: 260px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+      animation: toast-in .2s ease;
+    }
+
+    @keyframes toast-in {
+      from { transform: translateX(20px); opacity: 0; }
+      to   { transform: translateX(0);   opacity: 1; }
+    }
+
+    .toast.success { background: var(--success2); color: #166534; }
+    .toast.error   { background: var(--danger2);  color: #991b1b; }
+    .toast.info    { background: #eff6ff;          color: #1e40af; }
+
+    /* ── Loading spinner ─────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid #e2e8f0;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-row td {
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* ── Confirm Dialog ──────────────────────────────────────── */
+    .confirm-modal {
+      width: 360px;
+    }
+
+    .confirm-modal .danger-icon {
+      width: 48px; height: 48px;
+      background: var(--danger2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .confirm-modal h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .confirm-modal p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+    .btn-confirm-delete {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-confirm-delete:hover { background: #dc2626; }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">S</div>
+      <h1>Student<br>Manager</h1>
+      <p>Spring Boot + JDBC</p>
+    </div>
+
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item active" href="#">
+      <span class="icon">◉</span> Students
+    </a>
+    <a class="nav-item" href="http://localhost:8080/h2-console" target="_blank">
+      <span class="icon">⬡</span> H2 Console
+    </a>
+
+    <div class="nav-label" style="margin-top:20px;">API Endpoints</div>
+    <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 4px;">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.3);padding:4px 8px;">
+        <span style="color:#86efac;">GET</span>    /students
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.3);padding:4px 8px;">
+        <span style="color:#93c5fd;">POST</span>   /students
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.3);padding:4px 8px;">
+        <span style="color:#fcd34d;">PUT</span>    /students/{id}
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.3);padding:4px 8px;">
+        <span style="color:#fca5a5;">DEL</span>    /students/{id}
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="api-badge">
+        <div class="api-dot"></div>
+        :8080/students
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────────── -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>All Students</h2>
+        <p id="subtitle">Loading records…</p>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        + Add Student
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div>
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon indigo">📚</div>
+          <div>
+            <div class="stat-label">Courses</div>
+            <div class="stat-value" id="stat-courses">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div>
+            <div class="stat-label">API Status</div>
+            <div class="stat-value" style="font-size:18px;color:#16a34a;" id="stat-status">OK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Student Records</h3>
+          <div class="search-box">
+            🔍
+            <input type="text" id="search" placeholder="Search by name or course…" oninput="filterTable()" />
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Course</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr class="loading-row">
+              <td colspan="5">
+                <div class="spinner" style="margin:0 auto;display:block;"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+
+<div class="modal-backdrop" id="form-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add New Student</div>
+    <div class="modal-subtitle" id="modal-subtitle">Fill in the details below to create a record.</div>
+
+    <div class="field" id="field-name">
+      <label for="inp-name">Full Name</label>
+      <input type="text" id="inp-name" placeholder="e.g. Alice Johnson" />
+      <div class="error-msg" id="err-name">Name is required.</div>
+    </div>
+    <div class="field" id="field-email">
+      <label for="inp-email">Email Address</label>
+      <input type="email" id="inp-email" placeholder="e.g. alice@example.com" />
+      <div class="error-msg" id="err-email">A valid email is required.</div>
+    </div>
+    <div class="field" id="field-course">
+      <label for="inp-course">Course / Program</label>
+      <input type="text" id="inp-course" placeholder="e.g. Computer Science" />
+      <div class="error-msg" id="err-course">Course is required.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-submit-btn" onclick="submitForm()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal confirm-modal">
+    <div class="danger-icon">🗑</div>
+    <h3>Delete Student?</h3>
+    <p id="confirm-text">This will permanently remove the record from the database.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Keep</button>
+      <button class="btn btn-confirm-delete" id="confirm-delete-btn" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+<script>
+ 
+  const API = '/students';
+
+  let allStudents = [];
+  let editingId   = null;
+  let deletingId  = null;
+
+  async function loadStudents() {
+    try {
+      const res  = await fetch(API);
+      if (!res.ok) throw new Error('API error ' + res.status);
+      allStudents = await res.json();
+      renderTable(allStudents);
+      updateStats(allStudents);
+      document.getElementById('subtitle').textContent =
+        `${allStudents.length} record${allStudents.length !== 1 ? 's' : ''} found`;
+    } catch (e) {
+      document.getElementById('stat-status').textContent = 'ERR';
+      document.getElementById('stat-status').style.color = 'var(--danger)';
+      showToast('Could not reach API. Is the server running?', 'error');
+      document.getElementById('table-body').innerHTML =
+        `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted);">
+          Failed to load — make sure the Spring Boot server is running on :8080
+        </td></tr>`;
+    }
+  }
+
+  function renderTable(students) {
+    const tbody = document.getElementById('table-body');
+    if (!students.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="5">
+          <div class="empty-state">
+            <div class="emoji">📭</div>
+            <p>No students found. Add one to get started.</p>
+          </div>
+        </td></tr>`;
+      return;
+    }
+    tbody.innerHTML = students.map(s => `
+      <tr>
+        <td><span class="id-badge">#${s.id}</span></td>
+        <td style="font-weight:500;">${escape(s.name)}</td>
+        <td style="color:var(--muted);">${escape(s.email)}</td>
+        <td><span class="course-pill">${escape(s.course)}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-edit" onclick="openEditModal(${s.id})">✏ Edit</button>
+            <button class="btn btn-danger" onclick="openConfirm(${s.id}, '${escape(s.name)}')">✕ Delete</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function updateStats(students) {
+    document.getElementById('stat-total').textContent   = students.length;
+    const courses = new Set(students.map(s => s.course));
+    document.getElementById('stat-courses').textContent = courses.size;
+    document.getElementById('stat-status').textContent  = 'OK';
+    document.getElementById('stat-status').style.color  = '#16a34a';
+  }
+
+  function filterTable() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const filtered = allStudents.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      s.course.toLowerCase().includes(q) ||
+      s.email.toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  // ── Modal (Add / Edit) ─────────────────────────────────────────────────────
+
+  function openAddModal() {
+    editingId = null;
+    clearForm();
+    document.getElementById('modal-title').textContent    = 'Add New Student';
+    document.getElementById('modal-subtitle').textContent = 'Fill in the details below to create a record.';
+    document.getElementById('modal-submit-btn').textContent = 'Save Student';
+    document.getElementById('form-modal').classList.add('open');
+    setTimeout(() => document.getElementById('inp-name').focus(), 50);
+  }
+
+  function openEditModal(id) {
+    const s = allStudents.find(x => x.id === id);
+    if (!s) return;
+    editingId = id;
+    clearForm();
+    document.getElementById('inp-name').value   = s.name;
+    document.getElementById('inp-email').value  = s.email;
+    document.getElementById('inp-course').value = s.course;
+    document.getElementById('modal-title').textContent    = 'Edit Student';
+    document.getElementById('modal-subtitle').textContent = `Updating record #${id}`;
+    document.getElementById('modal-submit-btn').textContent = 'Update Student';
+    document.getElementById('form-modal').classList.add('open');
+    setTimeout(() => document.getElementById('inp-name').focus(), 50);
+  }
+
+  function closeModal() {
+    document.getElementById('form-modal').classList.remove('open');
+    clearForm();
+  }
+
+  function clearForm() {
+    ['name','email','course'].forEach(f => {
+      document.getElementById('inp-' + f).value = '';
+      document.getElementById('field-' + f).classList.remove('has-error');
+    });
+  }
+
+  function validateForm() {
+    let ok = true;
+    const name   = document.getElementById('inp-name').value.trim();
+    const email  = document.getElementById('inp-email').value.trim();
+    const course = document.getElementById('inp-course').value.trim();
+
+    if (!name)  { setError('name', 'Name is required.'); ok = false; }
+    else clearError('name');
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('email', 'A valid email address is required.'); ok = false;
+    } else clearError('email');
+
+    if (!course) { setError('course', 'Course is required.'); ok = false; }
+    else clearError('course');
+
+    return ok;
+  }
+
+  function setError(field, msg) {
+    document.getElementById('field-' + field).classList.add('has-error');
+    document.getElementById('err-' + field).textContent = msg;
+  }
+
+  function clearError(field) {
+    document.getElementById('field-' + field).classList.remove('has-error');
+  }
+
+  async function submitForm() {
+    if (!validateForm()) return;
+
+    const btn = document.getElementById('modal-submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+    const payload = {
+      name:   document.getElementById('inp-name').value.trim(),
+      email:  document.getElementById('inp-email').value.trim(),
+      course: document.getElementById('inp-course').value.trim()
+    };
+
+    try {
+      const url    = editingId ? `${API}/${editingId}` : API;
+      const method = editingId ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (err.fieldErrors) {
+          Object.entries(err.fieldErrors).forEach(([k, v]) => setError(k, v));
+        }
+        throw new Error(err.message || 'Request failed');
+      }
+
+      closeModal();
+      showToast(editingId ? 'Student updated successfully.' : 'Student added successfully.', 'success');
+      await loadStudents();
+
+    } catch (e) {
+      showToast(e.message || 'Something went wrong.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = editingId ? 'Update Student' : 'Save Student';
+    }
+  }
+
+  function openConfirm(id, name) {
+    deletingId = id;
+    document.getElementById('confirm-text').textContent =
+      `"${name}" will be permanently removed from the database.`;
+    document.getElementById('confirm-modal').classList.add('open');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirm-modal').classList.remove('open');
+    deletingId = null;
+  }
+
+  async function confirmDelete() {
+    if (!deletingId) return;
+    const btn = document.getElementById('confirm-delete-btn');
+    btn.disabled = true;
+    btn.textContent = 'Deleting…';
+
+    try {
+      const res = await fetch(`${API}/${deletingId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      closeConfirm();
+      showToast('Student deleted.', 'info');
+      await loadStudents();
+    } catch (e) {
+      showToast('Could not delete student.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Delete';
+    }
+  }
+
+
+  document.getElementById('form-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  document.getElementById('confirm-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeConfirm(); }
+  });
+
+  function showToast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const icons = { success: '✓', error: '✕', info: 'ℹ' };
+    el.innerHTML = `<span style="font-weight:700;">${icons[type]}</span> ${msg}`;
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+
+  function escape(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  loadStudents();
+</script>
+</body>
+</html>
